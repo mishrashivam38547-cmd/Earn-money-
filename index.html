@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Alert</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body, html {
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+        .prank-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        /* Video ya Image ke liye container */
+        video, img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        .overlay-text {
+            position: relative;
+            z-index: 2;
+            color: #ff0000;
+            font-size: 2rem;
+            font-weight: bold;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #ff0000;
+        }
+        #startBtn {
+            position: absolute;
+            z-index: 10;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            background: #ff0000;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Click karne ke baad prank start hoga (Browser policy ke liye zaroori hai) -->
+    <button id="startBtn" onclick="startPrank()">Click Here</button>
+
+    <div class="prank-container">
+        <!-- VIDEO ADD KARNE KI JAGAH: 'your-video.mp4' ki jagah apni video ka path dalein -->
+        <video id="prankVideo" loop>
+            <source src="your-video.mp4" type="video/mp4">
+            Aapka browser video tag support nahi karta.
+        </video>
+
+        <!-- AUDIO ADD KARNE KI JAGAH: 'your-audio.mp3' ki jagah apni audio ka path dalein -->
+        <audio id="prankAudio" loop>
+            <source src="your-audio.mp3" type="audio/mp3">
+            Aapka browser audio tag support nahi karta.
+        </audio>
+
+        <div class="overlay-text" id="alertText">WARNING: SYSTEM HACKED!</div>
+    </div>
+
+    <script>
+        function startPrank() {
+            // 1. Fullscreen mode enable karna
+            let elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen();
+            } else if (elem.webkitRequestFullscreen) {
+                elem.webkitRequestFullscreen();
+            } else if (elem.msRequestFullscreen) {
+                elem.msRequestFullscreen();
+            }
+
+            // 2. Audio aur Video play karna
+            let audio = document.getElementById('prankAudio');
+            let video = document.getElementById('prankVideo');
+            audio.play();
+            video.play();
+
+            // 3. Start button ko hide karna
+            document.getElementById('startBtn').style.display = 'none';
+
+            // 4. Back button aur page leave rokne ki koshish
+            history.pushState(null, null, location.href);
+            window.onpopstate = function () {
+                history.go(1);
+            };
+
+            // 5. Screen Wake Lock active karna taaki phone sleep na ho
+            if ('wakeLock' in navigator) {
+                navigator.wakeLock.request('screen').catch(err => console.log(err));
+            }
+        }
+
+        // User jab bhi tab close karne ki koshish karega toh warning aayegi
+        window.addEventListener('beforeunload', function (e) {
+            e.preventDefault();
+            e.returnValue = '';
+        });
+    </script>
+</body>
+</html>
